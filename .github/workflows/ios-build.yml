@@ -29,8 +29,16 @@ jobs:
             -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_ALLOWED=YES \
+            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGNING_REQUIRED=NO \
             build
+
+      - name: Ensure ad-hoc signature
+        run: codesign --force --deep --sign - build/Build/Products/Debug-iphonesimulator/SandSortGame.app
+
+      - name: Verify ad-hoc signature
+        run: codesign --verify --deep --strict build/Build/Products/Debug-iphonesimulator/SandSortGame.app
 
       - name: Upload simulator app (for browser testing services)
         uses: actions/upload-artifact@v4

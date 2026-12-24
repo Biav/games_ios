@@ -22,13 +22,15 @@ Jogo estilo "sand sort" para iOS feito em SwiftUI.
 - `.github/workflows/ios-build.yml` — workflow para compilar no macOS (GitHub Actions).
 
 ## Como rodar (Xcode no macOS)
-1. No macOS, abra o Xcode e crie um novo projeto **App** (SwiftUI, Swift) **ou** gere o projeto com XcodeGen:
+1. No macOS, gere o projeto com XcodeGen (o `.xcodeproj` não fica versionado):
    ```bash
    brew install xcodegen
    xcodegen generate
    open SandSortGame.xcodeproj
    ```
-2. Rode no simulador de iPhone (iOS 16+ recomendado).
+2. Selecione um **simulador de iPhone** (iOS 16+) no destino de execução e pressione `Cmd+R`. O Xcode cuida da assinatura ad-hoc automaticamente para simulador.
+
+> **Não execute o binário `SandSortGame` direto no Terminal.** O artefato do GitHub Actions é um app de **iOS Simulator** (arm64-simulator), não um app macOS. Em Macs Apple Silicon, binários arm64 sem assinatura válida são mortos pelo sistema com `EXC_CRASH (SIGKILL (Code Signature Invalid))`, e mesmo assinado ele só funciona dentro do Simulador iOS.
 
 ## Dá para testar pelo Codespaces (sem abrir Xcode)?
 **Não dá para simular iPhone diretamente no Codespaces**, porque o Simulador iOS só existe no macOS/Xcode.
@@ -41,7 +43,17 @@ O que você *pode* fazer pelo Codespaces/GitHub:
    - Ele gera o `.xcodeproj` com XcodeGen e compila para `iphonesimulator`.
    - O build publica o artefato `SandSortGame-simulator-app` (o `SandSortGame.app` para simulador).
 
-2. **Rodar o `.app` em um simulador no navegador (serviço externo)**  
+2. **Rodar o `.app` do artefato no Simulador iOS (no Mac)**  
+   - Baixe e extraia o artefato `SandSortGame-simulator-app` do Actions (o workflow já assina o app com assinatura ad-hoc).
+   - Abra o Simulador e instale/lance o app:
+     ```bash
+     open -a Simulator
+     xcrun simctl install booted /caminho/para/SandSortGame.app
+     xcrun simctl launch booted com.example.sandsortgame
+     ```
+   - Se o Simulador ainda não estiver ligado: `xcrun simctl boot "iPhone 15"`.
+
+3. **Rodar o `.app` em um simulador no navegador (serviço externo)**  
    - Baixe o artefato `SandSortGame-simulator-app` do Actions.
    - Envie o `.app` para um serviço como Appetize.io (upload manual) para testar no navegador.
    - Isso não executa o simulador dentro do Codespaces, mas permite testar sem abrir o Xcode localmente.
